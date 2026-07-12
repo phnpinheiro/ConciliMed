@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planos de Saúde - ConciliMed</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --sidebar-bg: #1e293b;
+    --sidebar-hover: #334155;
+    --sidebar-active: #3b82f6;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --primary: #3b82f6;
+    --primary-dark: #2563eb;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #dc2626;
+    --warning: #f59e0b;
+    --success: #059669;
+  }
+
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 260px;
+    background: var(--sidebar-bg);
+    color: #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 1000;
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-header {
+    padding: 24px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #334155;
+  }
+
+  .sidebar-logo {
+    width: 40px; height: 40px;
+    background: var(--primary);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: #fff; font-weight: 700;
+  }
+
+  .sidebar-title { font-size: 20px; font-weight: 700; color: #fff; letter-spacing: -0.3px; }
+
+  .sidebar-menu { flex: 1; padding: 16px 12px; overflow-y: auto; }
+
+  .menu-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 15px;
+    margin-bottom: 4px;
+    transition: background 0.2s, color 0.2s;
+    cursor: pointer;
+  }
+
+  .menu-item:hover { background: var(--sidebar-hover); color: #fff; }
+
+  .menu-item.active { background: var(--sidebar-active); color: #fff; }
+
+  .menu-icon { font-size: 18px; width: 24px; text-align: center; }
+
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid #334155;
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .footer-info { font-size: 13px; line-height: 1.3; }
+  .footer-info strong { color: #fff; display: block; font-size: 14px; }
+  .footer-info span { color: #94a3b8; }
+
+  /* MAIN */
+  .main {
+    flex: 1;
+    margin-left: 260px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .header {
+    background: var(--card);
+    padding: 24px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .header-title h1 { font-size: 26px; font-weight: 700; color: var(--text); }
+  .header-title p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+  .header-date { color: var(--text-muted); font-size: 13px; margin-top: 8px; }
+
+  .header-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: inherit;
+  }
+
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+  .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-outline:hover { background: var(--primary); color: #fff; }
+
+  .content { padding: 28px 32px; flex: 1; }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 36px;
+  }
+
+  .convenio-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .convenio-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+  }
+
+  .card-top { display: flex; align-items: center; gap: 14px; }
+
+  .convenio-logo {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .card-name { font-size: 18px; font-weight: 700; color: var(--text); }
+  .card-info { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+  .card-indicators {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .indicator { font-size: 13px; }
+  .indicator-label { color: var(--text-muted); display: block; font-size: 12px; }
+  .indicator-value { font-weight: 700; color: var(--text); font-size: 14px; }
+
+  .card-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+  .status { font-size: 13px; font-weight: 600; }
+  .status.active { color: var(--success); }
+  .status.pending { color: var(--warning); }
+
+  .btn-manage {
+    background: var(--bg);
+    color: var(--primary);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .btn-manage:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* TABLE SECTION */
+  .table-section { background: var(--card); border-radius: 12px; padding: 24px; border: 1px solid var(--border); }
+
+  .section-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .section-subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 20px; }
+
+  .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  table { width: 100%; border-collapse: collapse; min-width: 900px; }
+
+  thead th {
+    background: var(--bg);
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+
+  thead th.num { text-align: right; }
+
+  tbody td {
+    padding: 12px 14px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: #f8fafc; }
+
+  .tuss-code { font-family: 'Courier New', monospace; font-weight: 600; color: var(--text-muted); }
+
+  .diff-high {
+    color: var(--danger);
+    font-weight: 700;
+    background: #fef2f2;
+  }
+
+  .page-footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+    background: var(--card);
+  }
+
+  /* MENU TOGGLE */
+  .menu-toggle {
+    display: none;
+    position: fixed;
+    top: 18px; right: 18px;
+    z-index: 1100;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 42px; height: 42px;
+    cursor: pointer;
+    font-size: 20px;
+    align-items: center; justify-content: center;
+  }
+
+  .overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 999;
+  }
+
+  .overlay.show { display: block; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .menu-toggle { display: flex; }
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .header { padding: 20px 18px; }
+    .content { padding: 20px 18px; }
+    .header-title h1 { font-size: 22px; }
+    .btn { padding: 9px 14px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">☰</button>
+<div class="overlay" id="overlay"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">✚</div>
+    <div class="sidebar-title">ConciliMed</div>
+  </div>
+  <nav class="sidebar-menu">
+    <a class="menu-item" href="index.html"><span class="menu-icon">📊</span> Dashboard</a>
+    <a class="menu-item" href="atendimento.html"><span class="menu-icon">🩺</span> Atendimentos</a>
+    <a class="menu-item" href="conciliacao.html"><span class="menu-icon">🔄</span> Conciliação</a>
+    <a class="menu-item" href="relatorios.html"><span class="menu-icon">📈</span> Relatórios</a>
+    <a class="menu-item active" href="planos-saude.html"><span class="menu-icon">🏥</span> Planos de Saúde</a>
+    <a class="menu-item" href="configuracoes.html"><span class="menu-icon">⚙️</span> Configurações</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="avatar">RA</div>
+    <div class="footer-info">
+      <strong>Dr. Ricardo Azevedo</strong>
+      <span>CRM 12345-SP</span>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="header">
+    <div class="header-title">
+      <h1>Planos de Saúde</h1>
+      <p>Tabelas de referência, valores e contratos</p>
+      <div class="header-date" id="currentDate"></div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary">＋ Novo Convênio</button>
+      <button class="btn btn-outline">📋 Importar Tabela TUSS</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="cards-grid" id="cardsGrid"></div>
+
+    <section class="table-section">
+      <h2 class="section-title">Tabela de Referência (De/Para)</h2>
+      <p class="section-subtitle">Tabela de Procedimentos — Comparativo entre Convênios</p>
+      <div class="table-wrapper">
+        <table id="refTable">
+          <thead>
+            <tr>
+              <th>Código TUSS</th>
+              <th>Procedimento</th>
+              <th class="num">Unimed</th>
+              <th class="num">Bradesco</th>
+              <th class="num">Amil</th>
+              <th class="num">SulAmérica</th>
+              <th class="num">Hapvida</th>
+              <th class="num">Diferença Máxima</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    ConciliMed v1.0 - Mockup de Apresentação | Dados meramente ilustrativos
+  </footer>
+</div>
+
+<script>
+  // DATA: CONVÊNIOS
+  const convenios = [
+    {
+      logo: 'UN', color: '#f59e0b',
+      nome: 'Unimed',
+      info: 'Última atualização: 20/06/2026 | 142 procedimentos cadastrados',
+      valorBase: 'R$ 185,00', taxaGlosa: '4,2%',
+      status: 'Ativo', statusType: 'active'
+    },
+    {
+      logo: 'BR', color: '#1d4ed8',
+      nome: 'Bradesco Saúde',
+      info: 'Atualizado em 18/06/2026 | 98 procedimentos',
+      valorBase: 'R$ 210,00', taxaGlosa: '7,8%',
+      status: 'Ativo', statusType: 'active'
+    },
+    {
+      logo: 'AM', color: '#dc2626',
+      nome: 'Amil',
+      info: 'Atualizado em 15/06/2026 | 115 procedimentos',
+      valorBase: 'R$ 165,00', taxaGlosa: '6,1%',
+      status: 'Ativo', statusType: 'active'
+    },
+    {
+      logo: 'SA', color: '#059669',
+      nome: 'SulAmérica',
+      info: 'Atualizado em 10/06/2026 | 87 procedimentos',
+      valorBase: 'R$ 230,00', taxaGlosa: '9,4%',
+      status: '⚠️ Revisão Pendente', statusType: 'pending'
+    },
+    {
+      logo: 'HA', color: '#7c3aed',
+      nome: 'Hapvida',
+      info: 'Atualizado em 05/06/2026 | 76 procedimentos',
+      valorBase: 'R$ 145,00', taxaGlosa: '5,3%',
+      status: 'Ativo', statusType: 'active'
+    }
+  ];
+
+  // DATA: TABELA DE/PARA
+  const procedimentos = [
+    ['10101010', 'Consulta consultório', 120.00, 150.00, 110.00, 160.00, 100.00],
+    ['10101020', 'Consulta urgência', 180.00, 220.00, 165.00, 240.00, 150.00],
+    ['20101010', 'Eletrocardiograma', 90.00, 110.00, 85.00, 120.00, 80.00],
+    ['20201010', 'Raio-X tórax', 75.00, 95.00, 70.00, 100.00, 65.00],
+    ['20902112', 'Ressonância magnética', 450.00, 520.00, 420.00, 550.00, 380.00],
+    ['20902110', 'Tomografia', 350.00, 400.00, 330.00, 420.00, 300.00],
+    ['40301015', 'Hemograma completo', 40.00, 50.00, 35.00, 55.00, 30.00],
+    ['40901112', 'Ultrassonografia abdômen', 180.00, 210.00, 170.00, 220.00, 160.00],
+    ['30101010', 'Cirurgia ambulatorial', 350.00, 420.00, 330.00, 450.00, 300.00],
+    ['40201015', 'Urina tipo I', 25.00, 30.00, 20.00, 35.00, 18.00]
+  ];
+
+  function formatBRL(v) {
+    return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  // RENDER CARDS
+  function renderCards() {
+    const grid = document.getElementById('cardsGrid');
+    grid.innerHTML = convenios.map(c => `
+      <div class="convenio-card" style="border-left-color:${c.color}">
+        <div class="card-top">
+          <div class="convenio-logo" style="background:${c.color}">${c.logo}</div>
+          <div>
+            <div class="card-name">${c.nome}</div>
+            <div class="card-info">${c.info}</div>
+          </div>
+        </div>
+        <div class="card-indicators">
+          <div class="indicator">
+            <span class="indicator-label">Valor base médio</span>
+            <span class="indicator-value">${c.valorBase}</span>
+          </div>
+          <div class="indicator">
+            <span class="indicator-label">Taxa de glosa</span>
+            <span class="indicator-value">${c.taxaGlosa}</span>
+          </div>
+        </div>
+        <div class="card-bottom">
+          <span class="status ${c.statusType}">${c.statusType === 'active' ? '✅' : '⚠️'} ${c.status}</span>
+          <button class="btn-manage">Gerenciar Tabela</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // RENDER TABLE
+  function renderTable() {
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = procedimentos.map(row => {
+      const [code, name, ...vals] = row;
+      const max = Math.max(...vals);
+      const min = Math.min(...vals);
+      const diff = max - min;
+      const isHigh = diff > 50;
+      return `
+        <tr>
+          <td class="tuss-code">${code}</td>
+          <td>${name}</td>
+          ${vals.map(v => `<td class="num">${formatBRL(v)}</td>`).join('')}
+          <td class="num ${isHigh ? 'diff-high' : ''}">${formatBRL(diff)}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // DATA ATUAL
+  function renderDate() {
+    const hoje = new Date();
+    const opcoes = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    let dataStr = hoje.toLocaleDateString('pt-BR', opcoes);
+    dataStr = dataStr.charAt(0).toUpperCase() + dataStr.slice(1);
+    document.getElementById('currentDate').textContent = dataStr;
+  }
+
+  // MENU TOGGLE
+  function setupMenu() {
+    const toggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+
+    function closeMenu() {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('show');
+    }
+
+    toggle.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('show');
+    });
+
+    overlay.addEventListener('click', closeMenu);
+
+    document.querySelectorAll('.menu-item').forEach(item => {
+      item.addEventListener('click', closeMenu);
+    });
+  }
+
+  // INIT
+  renderCards();
+  renderTable();
+  renderDate();
+  setupMenu();
+</script>
+</body>
+</html>

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConciliMed - Conciliação</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+
+  :root {
+    --sidebar-bg: #1e293b;
+    --sidebar-hover: #334155;
+    --sidebar-active: #3b82f6;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --primary: #3b82f6;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --green: #10b981;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --blue-light: #dbeafe;
+    --green-light: #d1fae5;
+    --red-light: #fee2e2;
+    --orange-light: #ffedd5;
+  }
+
+  body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    position: fixed; top: 0; left: 0; width: 260px; height: 100vh;
+    background: var(--sidebar-bg); color: #cbd5e1;
+    display: flex; flex-direction: column;
+    transition: transform 0.3s ease; z-index: 1000;
+  }
+  .sidebar-header { padding: 24px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #334155; }
+  .sidebar-logo {
+    width: 40px; height: 40px; border-radius: 10px; background: var(--primary);
+    display: flex; align-items: center; justify-content: center; color: #fff; font-size: 22px; font-weight: 700;
+  }
+  .sidebar-brand { font-size: 20px; font-weight: 700; color: #fff; letter-spacing: -0.3px; }
+  .sidebar-menu { flex: 1; padding: 16px 12px; overflow-y: auto; }
+  .menu-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 8px;
+    color: #cbd5e1; text-decoration: none; font-size: 15px; margin-bottom: 4px;
+    transition: background 0.2s, color 0.2s; cursor: pointer;
+  }
+  .menu-item:hover { background: var(--sidebar-hover); color: #fff; }
+  .menu-item.active { background: var(--sidebar-active); color: #fff; }
+  .menu-icon { font-size: 18px; width: 24px; text-align: center; }
+  .sidebar-footer { padding: 16px; border-top: 1px solid #334155; display: flex; align-items: center; gap: 12px; }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%; background: var(--primary);
+    display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: 14px;
+  }
+  .footer-info { line-height: 1.3; }
+  .footer-info strong { color: #fff; font-size: 14px; display: block; }
+  .footer-info span { color: #94a3b8; font-size: 12px; }
+
+  /* Overlay */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 999;
+    display: none;
+  }
+  .overlay.show { display: block; }
+
+  /* Main */
+  .main { margin-left: 260px; min-height: 100vh; display: flex; flex-direction: column; transition: margin 0.3s ease; }
+
+  /* Header */
+  .header {
+    background: var(--card); padding: 20px 28px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-left { display: flex; flex-direction: column; gap: 4px; }
+  .header h1 { font-size: 24px; font-weight: 700; color: var(--text); }
+  .header p { font-size: 14px; color: var(--text-muted); }
+  .header-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .date-display { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+  .btn-primary {
+    background: var(--primary); color: #fff; border: none; padding: 10px 18px;
+    border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: background 0.2s, transform 0.1s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary:hover { background: #2563eb; transform: translateY(-1px); }
+  .menu-toggle {
+    display: none; background: var(--card); border: 1px solid var(--border); width: 40px; height: 40px;
+    border-radius: 8px; cursor: pointer; font-size: 20px; align-items: center; justify-content: center;
+  }
+
+  /* Content */
+  .content { padding: 28px; flex: 1; }
+
+  /* Summary cards */
+  .summary-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 28px; }
+  .card {
+    background: var(--card); border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    border: 1px solid var(--border); transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  .summary-card { display: flex; align-items: center; gap: 16px; }
+  .summary-icon {
+    width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+  }
+  .summary-info { flex: 1; }
+  .summary-info .label { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+  .summary-info .value { font-size: 24px; font-weight: 700; color: var(--text); }
+
+  /* Layout grid */
+  .layout-grid { display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start; }
+
+  /* Table card */
+  .table-card { background: var(--card); border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow: hidden; }
+  .table-header { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .table-header h2 { font-size: 18px; font-weight: 700; }
+  .table-search { display: flex; gap: 8px; flex-wrap: wrap; }
+  .search-input {
+    padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; outline: none; width: 200px;
+  }
+  .search-input:focus { border-color: var(--primary); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 900px; }
+  thead { background: #f8fafc; }
+  th { padding: 12px 14px; text-align: left; font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 14px; font-size: 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tbody tr:hover { background: var(--blue-light); transition: background 0.15s; }
+  .lote-code { font-weight: 600; color: var(--primary); }
+  .valor { font-variant-numeric: tabular-nums; font-weight: 500; }
+  .diff.negative { color: var(--red); font-weight: 600; }
+  .diff.zero { color: var(--green); font-weight: 600; }
+
+  /* Status badges */
+  .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; }
+  .badge-concluido { background: var(--green-light); color: #065f46; }
+  .badge-pendente { background: #fef3c7; color: #92400e; }
+  .badge-processando { background: var(--blue-light); color: #1e40af; }
+  .badge-divergente { background: var(--red-light); color: #991b1b; }
+
+  /* Progress bar */
+  .progress-wrap { display: flex; align-items: center; gap: 8px; }
+  .progress-bar { flex: 1; height: 6px; background: #e2e8f0; border-radius: 4px; overflow: hidden; min-width: 80px; }
+  .progress-fill { height: 100%; background: var(--primary); border-radius: 4px; transition: width 0.5s; }
+  .progress-text { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+  /* Actions */
+  .actions { display: flex; gap: 6px; }
+  .action-btn {
+    background: #f1f5f9; border: 1px solid var(--border); width: 32px; height: 32px; border-radius: 8px;
+    cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .action-btn:hover { background: var(--blue-light); transform: translateY(-1px); }
+
+  /* Comparison panel */
+  .comparison-card { background: var(--card); border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.05); padding: 20px; position: sticky; top: 110px; }
+  .comparison-card h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .comparison-card .subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+  .legend { display: flex; gap: 16px; margin-bottom: 16px; font-size: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; color: var(--text-muted); }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+  .legend-dot.faturado { background: var(--primary); }
+  .legend-dot.pago { background: var(--green); }
+
+  .chart { display: flex; flex-direction: column; gap: 16px; }
+  .chart-row { display: flex; flex-direction: column; gap: 6px; }
+  .chart-label { font-size: 13px; font-weight: 600; color: var(--text); }
+  .bars { display: flex; flex-direction: column; gap: 4px; }
+  .bar-group { display: flex; align-items: center; gap: 8px; }
+  .bar-track { flex: 1; height: 18px; background: #f1f5f9; border-radius: 4px; overflow: hidden; position: relative; }
+  .bar { height: 100%; border-radius: 4px; transition: width 0.8s ease; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; color: #fff; font-size: 10px; font-weight: 600; }
+  .bar.faturado { background: var(--primary); }
+  .bar.pago { background: var(--green); }
+  .bar-value { font-size: 11px; color: var(--text-muted); font-weight: 600; min-width: 70px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .glosa-summary {
+    margin-top: 20px; padding: 14px; background: var(--red-light); border-radius: 10px;
+    display: flex; align-items: center; gap: 10px; font-size: 13px; color: #991b1b;
+  }
+  .glosa-summary strong { font-weight: 700; }
+
+  /* Footer */
+  .footer {
+    text-align: center; padding: 18px; font-size: 13px; color: var(--text-muted);
+    border-top: 1px solid var(--border); background: var(--card);
+  }
+
+  /* Responsive */
+  @media (max-width: 1100px) {
+    .layout-grid { grid-template-columns: 1fr; }
+    .comparison-card { position: static; }
+  }
+  @media (max-width: 900px) {
+    .summary-cards { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .menu-toggle { display: flex; }
+    .header h1 { font-size: 20px; }
+  }
+  @media (max-width: 560px) {
+    .summary-cards { grid-template-columns: 1fr; }
+    .content { padding: 18px; }
+    .header { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">✚</div>
+    <div class="sidebar-brand">ConciliMed</div>
+  </div>
+  <nav class="sidebar-menu">
+    <a class="menu-item" href="index.html"><span class="menu-icon">📊</span> Dashboard</a>
+    <a class="menu-item" href="atendimento.html"><span class="menu-icon">🩺</span> Atendimentos</a>
+    <a class="menu-item active" href="conciliacao.html"><span class="menu-icon">🔄</span> Conciliação</a>
+    <a class="menu-item" href="relatorios.html"><span class="menu-icon">📑</span> Relatórios</a>
+    <a class="menu-item" href="planos-saude.html"><span class="menu-icon">🏥</span> Planos de Saúde</a>
+    <a class="menu-item" href="configuracoes.html"><span class="menu-icon">⚙️</span> Configurações</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="avatar">RA</div>
+    <div class="footer-info">
+      <strong>Dr. Ricardo Azevedo</strong>
+      <span>CRM 12345-SP</span>
+    </div>
+  </div>
+</aside>
+
+<div class="overlay" id="overlay"></div>
+
+<!-- Main -->
+<div class="main">
+  <!-- Header -->
+  <header class="header">
+    <div style="display:flex; align-items:center; gap:14px;">
+      <button class="menu-toggle" id="menuToggle">☰</button>
+      <div class="header-left">
+        <h1>Conciliação</h1>
+        <p>Motor DE/PARA — Comparação entre valores cobrados e pagos</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="date-display" id="currentDate"></span>
+      <button class="btn-primary" onclick="alert('Abrir formulário de Nova Conciliação')">＋ Nova Conciliação</button>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <div class="content">
+    <!-- Summary cards -->
+    <div class="summary-cards">
+      <div class="card summary-card">
+        <div class="summary-icon" style="background: var(--blue-light);">📦</div>
+        <div class="summary-info">
+          <div class="label">Lotes Processados</div>
+          <div class="value">24</div>
+        </div>
+      </div>
+      <div class="card summary-card">
+        <div class="summary-icon" style="background: var(--green-light);">✓</div>
+        <div class="summary-info">
+          <div class="label">Itens Conciliados</div>
+          <div class="value">1.247</div>
+        </div>
+      </div>
+      <div class="card summary-card">
+        <div class="summary-icon" style="background: var(--red-light);">⚠</div>
+        <div class="summary-info">
+          <div class="label">Glosas Detectadas</div>
+          <div class="value">183</div>
+        </div>
+      </div>
+      <div class="card summary-card">
+        <div class="summary-icon" style="background: var(--orange-light);">📊</div>
+        <div class="summary-info">
+          <div class="label">Taxa de Sucesso</div>
+          <div class="value">85,3%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layout grid -->
+    <div class="layout-grid">
+      <!-- Table -->
+      <div class="table-card">
+        <div class="table-header">
+          <h2>Lotes de Conciliação</h2>
+          <div class="table-search">
+            <input type="text" class="search-input" id="searchInput" placeholder="Buscar lote ou operadora..." oninput="filterTable()">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="lotesTable">
+            <thead>
+              <tr>
+                <th>Lote</th>
+                <th>Data Envio</th>
+                <th>Operadora</th>
+                <th>Qtd. Itens</th>
+                <th>Valor Faturado</th>
+                <th>Valor Pago</th>
+                <th>Diferença</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="lotesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Comparison panel -->
+      <div class="comparison-card">
+        <h2>Comparação por Operadora</h2>
+        <p class="subtitle">Faturado vs. Pago (R$)</p>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-dot faturado"></span> Faturado</div>
+          <div class="legend-item"><span class="legend-dot pago"></span> Pago</div>
+        </div>
+        <div class="chart" id="chart"></div>
+        <div class="glosa-summary">
+          <span style="font-size:18px;">⚠</span>
+          <div><strong>Maior glosa:</strong> SulAmérica — R$ 3.240,00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    ConciliMed v1.0 - Mockup de Apresentação | Dados meramente ilustrativos
+  </footer>
+</div>
+
+<script>
+  // Data
+  const lotes = [
+    { lote: '001/2026', data: '02/06/2026', operadora: 'Unimed', itens: 156, faturado: 28450, pago: 26800, status: 'Concluído' },
+    { lote: '002/2026', data: '05/06/2026', operadora: 'Bradesco Saúde', itens: 98, faturado: 15200, pago: 12450, status: 'Concluído' },
+    { lote: '003/2026', data: '08/06/2026', operadora: 'Amil', itens: 210, faturado: 32600, pago: 28900, status: 'Divergente' },
+    { lote: '004/2026', data: '10/06/2026', operadora: 'SulAmérica', itens: 87, faturado: 18900, pago: 15660, status: 'Divergente' },
+    { lote: '005/2026', data: '12/06/2026', operadora: 'Hapvida', itens: 134, faturado: 22300, pago: 20100, status: 'Concluído' },
+    { lote: '006/2026', data: '15/06/2026', operadora: 'Unimed', itens: 178, faturado: 31500, pago: 29800, status: 'Processando', progress: 65 },
+    { lote: '007/2026', data: '18/06/2026', operadora: 'Bradesco Saúde', itens: 112, faturado: 19800, pago: 0, status: 'Pendente' },
+    { lote: '008/2026', data: '20/06/2026', operadora: 'Amil', itens: 95, faturado: 14200, pago: 12800, status: 'Concluído' },
+    { lote: '009/2026', data: '22/06/2026', operadora: 'SulAmérica', itens: 76, faturado: 11500, pago: 9800, status: 'Processando', progress: 40 },
+    { lote: '010/2026', data: '25/06/2026', operadora: 'Unimed', itens: 101, faturado: 16300, pago: 0, status: 'Pendente' }
+  ];
+
+  const operadoras = [
+    { nome: 'Unimed', faturado: 76250, pago: 68350 },
+    { nome: 'Bradesco Saúde', faturado: 35000, pago: 28250 },
+    { nome: 'Amil', faturado: 46800, pago: 41700 },
+    { nome: 'SulAmérica', faturado: 30400, pago: 25460 },
+    { nome: 'Hapvida', faturado: 22300, pago: 20100 }
+  ];
+
+  const statusClass = {
+    'Concluído': 'badge-concluido',
+    'Pendente': 'badge-pendente',
+    'Processando': 'badge-processando',
+    'Divergente': 'badge-divergente'
+  };
+
+  function formatBRL(v) {
+    return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('lotesBody');
+    tbody.innerHTML = '';
+    lotes.forEach(l => {
+      const diff = l.faturado - l.pago;
+      const diffClass = diff === 0 ? 'zero' : 'negative';
+      let statusCell = `<span class="badge ${statusClass[l.status]}">${l.status}</span>`;
+      if (l.status === 'Processando') {
+        statusCell = `<div class="progress-wrap"><span class="badge ${statusClass[l.status]}">${l.status}</span></div>`;
+        statusCell += `<div class="progress-wrap" style="margin-top:6px;"><div class="progress-bar"><div class="progress-fill" style="width:${l.progress}%"></div></div><span class="progress-text">${l.progress}%</span></div>`;
+      }
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="lote-code">Lote ${l.lote}</td>
+        <td>${l.data}</td>
+        <td>${l.operadora}</td>
+        <td>${l.itens}</td>
+        <td class="valor">${formatBRL(l.faturado)}</td>
+        <td class="valor">${formatBRL(l.pago)}</td>
+        <td class="diff ${diffClass}">${formatBRL(diff)}</td>
+        <td>${statusCell}</td>
+        <td><div class="actions">
+          <button class="action-btn" title="Detalhes" onclick="alert('Detalhes do Lote ${l.lote}')">👁️</button>
+          <button class="action-btn" title="Download relatório" onclick="alert('Download relatório do Lote ${l.lote}')">⬇️</button>
+        </div></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderChart() {
+    const max = Math.max(...operadoras.map(o => o.faturado));
+    const chart = document.getElementById('chart');
+    chart.innerHTML = '';
+    operadoras.forEach(o => {
+      const fatPct = (o.faturado / max) * 100;
+      const pagoPct = (o.pago / max) * 100;
+      const row = document.createElement('div');
+      row.className = 'chart-row';
+      row.innerHTML = `
+        <div class="chart-label">${o.nome}</div>
+        <div class="bars">
+          <div class="bar-group">
+            <div class="bar-track"><div class="bar faturado" style="width:0%" data-target="${fatPct}"></div></div>
+            <span class="bar-value">${formatBRL(o.faturado)}</span>
+          </div>
+          <div class="bar-group">
+            <div class="bar-track"><div class="bar pago" style="width:0%" data-target="${pagoPct}"></div></div>
+            <span class="bar-value">${formatBRL(o.pago)}</span>
+          </div>
+        </div>
+      `;
+      chart.appendChild(row);
+    });
+    // Animate bars
+    setTimeout(() => {
+      document.querySelectorAll('.bar').forEach(b => {
+        b.style.width = b.dataset.target + '%';
+      });
+    }, 100);
+  }
+
+  function filterTable() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const rows = document.querySelectorAll('#lotesBody tr');
+    lotes.forEach((l, i) => {
+      const match = l.lote.toLowerCase().includes(q) || l.operadora.toLowerCase().includes(q) || l.status.toLowerCase().includes(q);
+      rows[i].style.display = match ? '' : 'none';
+    });
+  }
+
+  function setCurrentDate() {
+    const dias = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+    const meses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    const d = new Date();
+    const txt = `${dias[d.getDay()]}, ${d.getDate()} de ${meses[d.getMonth()]} de ${d.getFullYear()}`;
+    document.getElementById('currentDate').textContent = txt.charAt(0).toUpperCase() + txt.slice(1);
+  }
+
+  // Sidebar toggle
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  const menuToggle = document.getElementById('menuToggle');
+  function toggleSidebar() {
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('show');
+  }
+  menuToggle.addEventListener('click', toggleSidebar);
+  overlay.addEventListener('click', toggleSidebar);
+
+  // Init
+  setCurrentDate();
+  renderTable();
+  renderChart();
+</script>
+</body>
+</html>

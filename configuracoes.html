@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Configurações | ConciliMed</title>
+<style>
+  :root {
+    --sidebar-bg: #1e293b;
+    --sidebar-hover: #334155;
+    --sidebar-active: #3b82f6;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --primary: #3b82f6;
+    --primary-dark: #2563eb;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #ef4444;
+    --danger-bg: #fef2f2;
+    --success: #22c55e;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .layout { display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 260px;
+    background: var(--sidebar-bg);
+    color: #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-header {
+    padding: 22px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .sidebar-logo {
+    width: 38px; height: 38px;
+    background: var(--primary);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 20px; font-weight: 700;
+  }
+  .sidebar-brand { color: #fff; font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+
+  .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 14px;
+    margin-bottom: 4px;
+    transition: background 0.15s, color 0.15s;
+    cursor: pointer;
+  }
+  .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+  .nav-item.active { background: var(--sidebar-active); color: #fff; }
+  .nav-icon { width: 20px; text-align: center; font-size: 16px; }
+
+  .sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px;
+    flex-shrink: 0;
+  }
+  .avatar-info { overflow: hidden; }
+  .avatar-name { color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .avatar-role { color: #94a3b8; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* MAIN */
+  .main {
+    flex: 1;
+    margin-left: 260px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .header {
+    background: var(--card);
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .header-title h1 { font-size: 22px; font-weight: 700; color: var(--text); }
+  .header-title p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+  .header-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .header-date { font-size: 13px; color: var(--text-muted); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    font-family: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
+  .btn-outline:hover { background: var(--bg); }
+  .btn-outline-green { background: transparent; border-color: var(--success); color: #15803d; }
+  .btn-outline-green:hover { background: #f0fdf4; }
+  .btn-outline-danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+  .btn-outline-danger:hover { background: var(--danger-bg); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  .menu-toggle {
+    display: none;
+    background: transparent;
+    border: none;
+    font-size: 22px;
+    color: var(--text);
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+
+  .content { padding: 24px 28px; flex: 1; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 24px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab {
+    padding: 12px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: color 0.15s, border-color 0.15s;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab:hover { color: var(--primary); }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+  .card-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .card-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+  .card-danger { border-color: var(--danger); background: var(--danger-bg); }
+  .card-danger .card-title { color: var(--danger); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+
+  /* FIELDS */
+  .field-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .field-row:last-child { border-bottom: none; }
+  .field-label { font-size: 12px; color: var(--text-muted); width: 110px; flex-shrink: 0; font-weight: 600; }
+  .field-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: inherit;
+  }
+  .field-input:disabled { cursor: not-allowed; opacity: 0.85; }
+
+  .status-line { font-size: 13px; margin-bottom: 8px; }
+  .status-line strong { color: var(--text); }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    text-align: left;
+    padding: 10px 12px;
+    background: var(--bg);
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody td { padding: 12px; border-bottom: 1px solid var(--border); }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--bg); }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .badge-active { background: #dcfce7; color: #15803d; }
+  .badge-inactive { background: #fee2e2; color: #b91c1c; }
+  .badge-profile { background: #dbeafe; color: #1d4ed8; }
+  .icon-btn { background: transparent; border: none; cursor: pointer; color: var(--text-muted); font-size: 16px; padding: 4px; border-radius: 6px; }
+  .icon-btn:hover { background: var(--bg); color: var(--text); }
+
+  /* TOGGLES */
+  .toggle-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .toggle-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .toggle-label { font-size: 14px; font-weight: 500; }
+  .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0;
+    background: #cbd5e1; border-radius: 999px; transition: 0.2s;
+  }
+  .slider:before {
+    content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
+    background: #fff; border-radius: 50%; transition: 0.2s;
+  }
+  .switch input:checked + .slider { background: var(--primary); }
+  .switch input:checked + .slider:before { transform: translateX(20px); }
+
+  /* WEBHOOKS */
+  .webhook-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .webhook-item:last-child { border-bottom: none; }
+  .webhook-name { font-weight: 600; font-size: 14px; }
+  .webhook-url { font-size: 12px; color: var(--text-muted); font-family: ui-monospace, monospace; word-break: break-all; }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .info-block { font-size: 13px; color: var(--text); margin-bottom: 6px; }
+  .info-block span { color: var(--text-muted); }
+
+  .footer {
+    text-align: center;
+    padding: 18px;
+    font-size: 12px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    background: var(--card);
+  }
+
+  .overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 90;
+  }
+
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .menu-toggle { display: inline-block; }
+    .overlay.show { display: block; }
+    .content { padding: 18px 16px; }
+    .header { padding: 16px; }
+    .field-label { width: 90px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">✚</div>
+      <div class="sidebar-brand">ConciliMed</div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" href="index.html"><span class="nav-icon">📊</span> Dashboard</a>
+      <a class="nav-item" href="atendimento.html"><span class="nav-icon">🩺</span> Atendimentos</a>
+      <a class="nav-item" href="conciliacao.html"><span class="nav-icon">🔄</span> Conciliação</a>
+      <a class="nav-item" href="relatorios.html"><span class="nav-icon">📈</span> Relatórios</a>
+      <a class="nav-item" href="planos-saude.html"><span class="nav-icon">🏥</span> Planos de Saúde</a>
+      <a class="nav-item active" href="configuracoes.html"><span class="nav-icon">⚙️</span> Configurações</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="avatar">RA</div>
+      <div class="avatar-info">
+        <div class="avatar-name">Dr. Ricardo Azevedo</div>
+        <div class="avatar-role">CRM 12345-SP</div>
+      </div>
+    </div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="header">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="header-title">
+          <h1>Configurações</h1>
+          <p>Gerencie sua conta, integrações e preferências</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <span class="header-date" id="currentDate"></span>
+        <button class="btn btn-primary">💾 Salvar Alterações</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- TABS -->
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-tab="perfil">Perfil</button>
+        <button class="tab" data-tab="integracoes">Integrações</button>
+        <button class="tab" data-tab="equipe">Equipe</button>
+        <button class="tab" data-tab="notificacoes">Notificações</button>
+        <button class="tab" data-tab="sistema">Sistema</button>
+      </div>
+
+      <!-- ABA 1: PERFIL -->
+      <section class="tab-panel active" id="perfil">
+        <div class="card">
+          <div class="card-title">Informações do Consultório</div>
+          <div class="card-desc">Dados cadastrais da sua clínica.</div>
+          <div class="field-row">
+            <div class="field-label">Nome</div>
+            <input class="field-input" value="Clínica Dr. Ricardo Azevedo" disabled>
+            <button class="btn btn-outline btn-sm">Editar</button>
+          </div>
+          <div class="field-row">
+            <div class="field-label">CNPJ</div>
+            <input class="field-input" value="12.345.678/0001-90" disabled>
+            <button class="btn btn-outline btn-sm">Editar</button>
+          </div>
+          <div class="field-row">
+            <div class="field-label">Endereço</div>
+            <input class="field-input" value="Rua Augusta, 1500, Consolação, São Paulo - SP" disabled>
+            <button class="btn btn-outline btn-sm">Editar</button>
+          </div>
+          <div class="field-row">
+            <div class="field-label">Telefone</div>
+            <input class="field-input" value="(11) 99999-8888" disabled>
+            <button class="btn btn-outline btn-sm">Editar</button>
+          </div>
+          <div class="field-row">
+            <div class="field-label">E-mail</div>
+            <input class="field-input" value="contato@doutorricardo.com.br" disabled>
+            <button class="btn btn-outline btn-sm">Editar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Assinatura Digital CFM 2299/2021</div>
+          <div class="card-desc">Certificado digital para assinatura de documentos médicos.</div>
+          <div class="status-line">✅ <strong>Certificado ICP-Brasil NGS2 ativo</strong></div>
+          <div class="status-line"><span>Validade:</span> <strong>31/12/2026</strong></div>
+          <div class="btn-row">
+            <button class="btn btn-outline">Renovar Certificado</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 2: INTEGRAÇÕES -->
+      <section class="tab-panel" id="integracoes">
+        <div class="card">
+          <div class="card-title">Agente de Captura (Middleware)</div>
+          <div class="card-desc">Agente Python que monitora a pasta de saída do seu sistema médico.</div>
+          <div class="status-line">🟢 <strong>Online — Último envio há 2 minutos</strong></div>
+          <div class="status-line"><span>Pasta monitorada:</span> <strong style="font-family:ui-monospace,monospace">C:\Clinica\Exportacao\</strong></div>
+          <div class="btn-row">
+            <button class="btn btn-outline-green">Testar Conexão</button>
+            <button class="btn btn-primary">Configurar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">API de Conciliação</div>
+          <div class="card-desc">Endpoint REST para envio automatizado de guias.</div>
+          <div class="status-line"><span>Endpoint:</span> <strong style="font-family:ui-monospace,monospace">https://api.concilimed.com.br/v1/atendimentos</strong></div>
+          <div class="status-line"><span>API Key:</span> <strong style="font-family:ui-monospace,monospace">ck_live_51H3...••••</strong></div>
+          <div class="btn-row">
+            <button class="btn btn-outline">Regenerar Chave</button>
+            <button class="btn btn-outline">Copiar Endpoint</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Webhooks</div>
+          <div class="card-desc">Endpoints externos notificados automaticamente pelo ConciliMed.</div>
+          <div class="webhook-item">
+            <div>
+              <div class="webhook-name">Notificação de Glosa</div>
+              <div class="webhook-url">POST https://meusistema.com/webhook/glosa</div>
+            </div>
+            <span class="badge badge-active">✅ Ativo</span>
+          </div>
+          <div class="webhook-item">
+            <div>
+              <div class="webhook-name">Conciliação Concluída</div>
+              <div class="webhook-url">POST https://meusistema.com/webhook/conciliacao</div>
+            </div>
+            <span class="badge badge-active">✅ Ativo</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-outline">＋ Adicionar Webhook</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 3: EQUIPE -->
+      <section class="tab-panel" id="equipe">
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+            <div>
+              <div class="card-title">Membros da Equipe</div>
+              <div class="card-desc" style="margin-bottom:0;">Gerencie acessos e permissões.</div>
+            </div>
+            <button class="btn btn-primary">＋ Convidar Membro</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th><th>CRM</th><th>E-mail</th><th>Perfil</th><th>Status</th><th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Dr. Ricardo Azevedo</td><td>CRM 12345-SP</td><td>ricardo@clinica.com</td>
+                  <td><span class="badge badge-profile">Administrador</span></td>
+                  <td><span class="badge badge-active">🟢 Ativo</span></td>
+                  <td><button class="icon-btn">⋯</button></td>
+                </tr>
+                <tr>
+                  <td>Dra. Juliana Torres</td><td>CRM 23456-SP</td><td>juliana@clinica.com</td>
+                  <td><span class="badge badge-profile">Médico</span></td>
+                  <td><span class="badge badge-active">🟢 Ativo</span></td>
+                  <td><button class="icon-btn">⋯</button></td>
+                </tr>
+                <tr>
+                  <td>Dr. Marcelo Braga</td><td>CRM 34567-SP</td><td>marcelo@clinica.com</td>
+                  <td><span class="badge badge-profile">Médico</span></td>
+                  <td><span class="badge badge-active">🟢 Ativo</span></td>
+                  <td><button class="icon-btn">⋯</button></td>
+                </tr>
+                <tr>
+                  <td>Carla Mendes</td><td>—</td><td>carla@clinica.com</td>
+                  <td><span class="badge badge-profile">Faturamento</span></td>
+                  <td><span class="badge badge-active">🟢 Ativo</span></td>
+                  <td><button class="icon-btn">⋯</button></td>
+                </tr>
+                <tr>
+                  <td>Thiago Nunes</td><td>—</td><td>thiago@clinica.com</td>
+                  <td><span class="badge badge-profile">Faturamento</span></td>
+                  <td><span class="badge badge-inactive">🔴 Inativo</span></td>
+                  <td><button class="icon-btn">⋯</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 4: NOTIFICAÇÕES -->
+      <section class="tab-panel" id="notificacoes">
+        <div class="card">
+          <div class="card-title">Preferências de Notificação</div>
+          <div class="card-desc">Escolha como deseja ser avisado sobre eventos do sistema.</div>
+          <div class="toggle-list">
+            <div class="toggle-card">
+              <span class="toggle-label">Receber alertas de glosa</span>
+              <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle-card">
+              <span class="toggle-label">Receber resumo semanal</span>
+              <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle-card">
+              <span class="toggle-label">Notificação por e-mail</span>
+              <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle-card">
+              <span class="toggle-label">Notificação por SMS</span>
+              <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="toggle-card">
+              <span class="toggle-label">Relatório automático mensal</span>
+              <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle-card">
+              <span class="toggle-label">Alerta de lote pendente</span>
+              <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 5: SISTEMA -->
+      <section class="tab-panel" id="sistema">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Versão do Sistema</div>
+            <div class="card-desc">Informações sobre a versão instalada.</div>
+            <div class="info-block">ConciliMed v1.2.3 (build 2026.06.25)</div>
+            <div class="info-block"><span>Última atualização:</span> 25/06/2026</div>
+            <div class="btn-row"><button class="btn btn-outline">Verificar Atualizações</button></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Base de Dados</div>
+            <div class="card-desc">Gerenciamento do armazenamento local.</div>
+            <div class="info-block">SQLite (local) → Recomendado migrar para PostgreSQL</div>
+            <div class="info-block"><span>Tamanho atual:</span> 247 MB</div>
+            <div class="info-block"><span>Último backup:</span> 28/06/2026</div>
+            <div class="btn-row">
+              <button class="btn btn-outline">Fazer Backup</button>
+              <button class="btn btn-primary">Migrar para PostgreSQL</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Logs e Auditoria</div>
+            <div class="card-desc">Registro de todas as operações do sistema.</div>
+            <div class="btn-row"><button class="btn btn-outline">Visualizar Logs</button></div>
+          </div>
+
+          <div class="card card-danger">
+            <div class="card-title">Excluir Conta</div>
+            <div class="card-desc">Esta ação é irreversível. Todos os dados serão removidos.</div>
+            <div class="btn-row"><button class="btn btn-outline-danger">Excluir Conta</button></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">ConciliMed v1.0 - Mockup de Apresentação | Dados meramente ilustrativos</footer>
+  </div>
+</div>
+
+<script>
+  // Data atual dinâmica em português
+  (function setDate() {
+    const hoje = new Date();
+    const opts = { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' };
+    let txt = hoje.toLocaleDateString('pt-BR', opts);
+    txt = txt.charAt(0).toUpperCase() + txt.slice(1);
+    document.getElementById('currentDate').textContent = txt;
+  })();
+
+  // Tabs
+  const tabs = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.tab-panel');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Sidebar mobile
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  const menuToggle = document.getElementById('menuToggle');
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('show');
+  }
+  menuToggle.addEventListener('click', () => {
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('show');
+  });
+  overlay.addEventListener('click', closeSidebar);
+  window.addEventListener('resize', () => { if (window.innerWidth > 900) closeSidebar(); });
+</script>
+</body>
+</html>

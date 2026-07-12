@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atendimentos - ConciliMed</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --sidebar-bg: #1e293b;
+    --sidebar-hover: #334155;
+    --sidebar-active: #3b82f6;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --primary: #3b82f6;
+    --primary-dark: #2563eb;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --green: #10b981;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+    --radius: 8px;
+  }
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 260px;
+    background: var(--sidebar-bg);
+    color: #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 1000;
+    transition: transform 0.3s ease;
+  }
+  .sidebar-header {
+    padding: 24px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: var(--primary);
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 22px; font-weight: 700;
+  }
+  .logo-text { font-size: 20px; font-weight: 700; color: #fff; letter-spacing: -0.3px; }
+  .menu { flex: 1; padding: 16px 12px; list-style: none; }
+  .menu-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    margin-bottom: 4px;
+    transition: all 0.2s ease;
+    font-size: 14px;
+    color: #cbd5e1;
+  }
+  .menu-item:hover { background: var(--sidebar-hover); color: #fff; }
+  .menu-item.active { background: var(--sidebar-active); color: #fff; }
+  .menu-icon { font-size: 18px; width: 24px; text-align: center; }
+  .sidebar-footer {
+    padding: 16px 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px;
+    flex-shrink: 0;
+  }
+  .user-info { font-size: 13px; line-height: 1.4; }
+  .user-info strong { color: #fff; display: block; }
+  .user-info span { color: #94a3b8; font-size: 12px; }
+
+  /* MAIN */
+  .main {
+    flex: 1;
+    margin-left: 260px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: margin 0.3s ease;
+  }
+  .header {
+    background: var(--card);
+    padding: 20px 28px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-left h1 { font-size: 22px; font-weight: 700; color: var(--text); }
+  .header-left p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+  .header-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .current-date { font-size: 13px; color: var(--text-muted); }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(59,130,246,0.3); }
+  .menu-toggle {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    width: 40px; height: 40px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 20px;
+    align-items: center; justify-content: center;
+  }
+
+  .content { padding: 24px 28px; flex: 1; }
+
+  /* FILTERS */
+  .filters {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+  .field input, .field select {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    background: #fff;
+    transition: border 0.2s ease;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+  .btn-outline {
+    background: #fff;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+    padding: 9px 18px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .btn-outline:hover { background: var(--primary); color: #fff; }
+
+  /* TABLE */
+  .table-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 900px; }
+  thead { background: #f8fafc; }
+  th {
+    text-align: left;
+    padding: 14px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 14px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  tbody tr { transition: background 0.15s ease; cursor: pointer; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tbody tr:hover { background: #eff6ff; }
+  tbody tr.expanded { background: #eff6ff; }
+  .patient-cell { font-weight: 600; }
+  .patient-cell small { display: block; font-weight: 400; color: var(--text-muted); font-size: 11px; }
+  .value-cell { font-weight: 600; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .badge-ok { background: rgba(16,185,129,0.12); color: var(--green); }
+  .badge-glosa { background: rgba(239,68,68,0.12); color: var(--red); }
+  .badge-pendente { background: rgba(245,158,11,0.15); color: var(--yellow); }
+  .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .actions { display: flex; gap: 6px; }
+  .action-btn {
+    background: #f1f5f9;
+    border: none;
+    width: 30px; height: 30px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .action-btn:hover { background: var(--primary); color: #fff; transform: translateY(-1px); }
+  .action-btn.warn:hover { background: var(--yellow); }
+
+  /* ACCORDION */
+  .detail-row td { padding: 0; background: #f8fafc; }
+  .detail-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, padding 0.35s ease;
+    padding: 0 24px;
+  }
+  .detail-content.open { max-height: 500px; padding: 18px 24px; }
+  .detail-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+  .detail-section h4 { font-size: 12px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; letter-spacing: 0.4px; }
+  .proc-list { list-style: none; }
+  .proc-item {
+    display: grid; grid-template-columns: 110px 1fr 100px;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 13px;
+  }
+  .proc-item:last-child { border-bottom: none; }
+  .proc-code { font-family: 'Courier New', monospace; color: var(--primary); font-weight: 600; }
+  .proc-value { text-align: right; font-weight: 600; }
+  .meta-list { list-style: none; font-size: 13px; }
+  .meta-list li { padding: 6px 0; border-bottom: 1px dashed var(--border); display: flex; justify-content: space-between; gap: 12px; }
+  .meta-list li:last-child { border-bottom: none; }
+  .meta-list span { color: var(--text-muted); }
+  .meta-list strong { color: var(--text); }
+
+  /* PAGINATION */
+  .pagination {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .pagination-info { font-size: 13px; color: var(--text-muted); }
+  .pagination-controls { display: flex; gap: 6px; }
+  .page-btn {
+    min-width: 34px; height: 34px;
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    transition: all 0.2s ease;
+  }
+  .page-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .page-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* FAB */
+  .fab {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    width: 56px; height: 56px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    font-size: 28px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(59,130,246,0.4);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 900;
+    transition: all 0.2s ease;
+  }
+  .fab:hover { background: var(--primary-dark); transform: scale(1.05); }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    background: var(--card);
+  }
+
+  .overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 999;
+  }
+  .overlay.show { display: block; }
+
+  /* RESPONSIVE */
+  @media (max-width: 1024px) {
+    .filters { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .menu-toggle { display: flex; }
+    .fab { display: flex; }
+  }
+  @media (max-width: 640px) {
+    .filters { grid-template-columns: 1fr 1fr; }
+    .header { padding: 16px; }
+    .content { padding: 16px; }
+    .header-left h1 { font-size: 18px; }
+    .current-date { display: none; }
+    .detail-grid { grid-template-columns: 1fr; }
+    .proc-item { grid-template-columns: 90px 1fr 80px; font-size: 12px; }
+  }
+  @media (max-width: 480px) {
+    .filters { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-icon">✚</div>
+    <div class="logo-text">ConciliMed</div>
+  </div>
+  <ul class="menu">
+    <a class="menu-item" href="index.html"><span class="menu-icon">📊</span><span>Dashboard</span></a>
+    <a class="menu-item active" href="atendimento.html"><span class="menu-icon">🩺</span><span>Atendimentos</span></a>
+    <a class="menu-item" href="conciliacao.html"><span class="menu-icon">🔄</span><span>Conciliação</span></a>
+    <a class="menu-item" href="relatorios.html"><span class="menu-icon">📈</span><span>Relatórios</span></a>
+    <a class="menu-item" href="planos-saude.html"><span class="menu-icon">🏥</span><span>Planos de Saúde</span></a>
+    <a class="menu-item" href="configuracoes.html"><span class="menu-icon">⚙️</span><span>Configurações</span></a>
+  </ul>
+  <div class="sidebar-footer">
+    <div class="avatar">RA</div>
+    <div class="user-info">
+      <strong>Dr. Ricardo Azevedo</strong>
+      <span>CRM 12345-SP</span>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="header">
+    <div style="display:flex; align-items:center; gap:14px;">
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+      <div class="header-left">
+        <h1>Atendimentos</h1>
+        <p>Registro de consultas e procedimentos realizados</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="current-date" id="currentDate"></span>
+      <button class="btn-primary" onclick="alert('Abrir formulário de Novo Atendimento')">＋ Novo Atendimento</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="filters">
+      <div class="field">
+        <label>Busca</label>
+        <input type="text" id="searchInput" placeholder="Buscar paciente...">
+      </div>
+      <div class="field">
+        <label>Plano</label>
+        <select id="planFilter">
+          <option value="">Todos os planos</option>
+          <option value="Unimed">Unimed</option>
+          <option value="Bradesco Saúde">Bradesco Saúde</option>
+          <option value="Amil">Amil</option>
+          <option value="SulAmérica">SulAmérica</option>
+          <option value="Hapvida">Hapvida</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Status</label>
+        <select id="statusFilter">
+          <option value="">Todos os status</option>
+          <option value="OK">OK</option>
+          <option value="Glosa">Glosa</option>
+          <option value="Pendente">Pendente</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Período (de)</label>
+        <input type="date" id="dateFrom">
+      </div>
+      <div class="field">
+        <label>Período (até)</label>
+        <input type="date" id="dateTo">
+      </div>
+      <button class="btn-outline" onclick="applyFilters()">Filtrar</button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Paciente</th>
+              <th>Data</th>
+              <th>Plano</th>
+              <th>Convênio</th>
+              <th>Procedimentos</th>
+              <th>Valor Total</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span class="pagination-info" id="paginationInfo">Mostrando 1-12 de 48 resultados</span>
+        <div class="pagination-controls">
+          <button class="page-btn" id="prevBtn" onclick="changePage(-1)">&lt;</button>
+          <button class="page-btn active" onclick="setPage(1)">1</button>
+          <button class="page-btn" onclick="setPage(2)">2</button>
+          <button class="page-btn" onclick="setPage(3)">3</button>
+          <button class="page-btn" onclick="setPage(4)">4</button>
+          <button class="page-btn" id="nextBtn" onclick="changePage(1)">&gt;</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    ConciliMed v1.0 - Mockup de Apresentação | Dados meramente ilustrativos
+  </footer>
+</div>
+
+<button class="fab" onclick="alert('Abrir formulário de Novo Atendimento')" title="Novo Atendimento">+</button>
+
+<script>
+  const atendimentos = [
+    { paciente: 'Maria Aparecida Santos', data: '15/06/2026', plano: 'Unimed', convenio: 'Unimed Nacional', procedimentos: 'Consulta + Raio-X', valor: 195.00, status: 'OK', guia: 'TISS-2026-001245', medico: 'Dr. Ricardo Azevedo', itens: [ {tuss:'10101012', desc:'Consulta em consultório (no horário normal)', valor:120.00}, {tuss:'40901114', desc:'Raio-X tórax PA e perfil', valor:75.00} ] },
+    { paciente: 'João Batista Oliveira', data: '15/06/2026', plano: 'Bradesco Saúde', convenio: 'Bradesco Saúde Rede Nacional', procedimentos: 'Ressonância Magnética', valor: 450.00, status: 'Glosa', guia: 'TISS-2026-001246', medico: 'Dr. Ricardo Azevedo', itens: [ {tuss:'40901441', desc:'Ressonância magnética de joelho', valor:450.00} ] },
+    { paciente: 'Lucia Helena Costa', data: '16/06/2026', plano: 'Amil', convenio: 'Amil 400 Nacional', procedimentos: 'Eletrocardiograma', valor: 90.00, status: 'OK', guia: 'TISS-2026-001247', medico: 'Dr. Ricardo Azevedo', itens: [ {tuss:'40701030', desc:'Eletrocardiograma convencional de 12 derivações', valor:90.00} ] },
+    { paciente: 'Antônio Carlos Pereira', data: '16/06/2026', plano: 'SulAmérica', convenio: 'SulAmérica Saúde', procedimentos: 'Tomografia', valor: 350.00, status: 'Glosa', guia: 'TISS-2026-001248', medico: 'Dr. Ricardo Azevedo', itens: [ {tuss:'40802019', desc:'Tomografia crânio sem contraste', valor:350.00} ] },
+    { paciente: 'Sandra Regina Alves', data: '17/06/2026', plano: 'Hapvida', convenio: 'Hapvida Notre Dame', procedimentos: 'Ultrassonografia', valor: 180.00, status: 'Pendente', guia: 'TISS-2026-001249', medico: 'Dr. Ricardo Azevedo', itens: [ {tuss:'40805034', desc:'Ultrassonografia abdome total', valor:180.00} ] },
+    { paciente: 'Paulo César Martins', data: '17/06/2026', plano: 'Unimed', convenio: 'Unimed Nacional', procedimentos: 'Check-up completo', valor: 620.00, status: 'OK', guia: 'TISS-2026-001250', medico: 'Dr. Ricardo Azevedo', itens: [ {tuss:'10101012', desc:'Consulta em consultório', valor:120.00}, {tuss:'40701030', desc:'Eletrocardiograma', valor:90.00}, {tuss:'40901114', desc:'Raio-X tórax', valor:75.00}, {tuss:'40101042', desc:'Hemograma completo', valor:40.00}, {tuss:'40805034', desc:'Ultrassonografia abdome', valor:180.00}, {tuss:'40901089', desc:'Glicemia em jejum', valor:115.00} ] },
+    { paciente: 'Renata Cristina Dias', data: '18/06/2026', plano: 'Bradesco Saúde', convenio: 'Bradesco Saúde Rede Nacional', procedimentos: 'Hemograma', valor: 40.00, status: 'OK', guia: 'TISS-2026-001251', medico: 'Dr. Ricardo Azevedo', itens: [ {tuss:'40101042', desc:'Hemograma completo', valor:40.00} ] },
+    { paciente: 'José Roberto Campos', data: '18/06/2026', plano: 'Amil', convenio: 'Amil 400 Nacional', procedimentos: 'Consulta urgência', valor: 180.00, status: 'Glosa', guia: 'TISS-2026-001252', medico: 'Dr. Ricardo Azevedo', itens: [ {tuss:'10101020', desc:'Consulta de urgência em consultório', valor:180.00} ] },
+    { paciente: 'Fernanda Lúcia Barbosa', data: '19/06/2026', plano: 'SulAmérica', convenio: 'SulAmérica Saúde', procedimentos: 'Raio-X tórax', valor: 75.00, status: 'Pendente', guia: 'TISS-2026-001253', medico: 'Dr. Ricardo Azevedo', itens: [ {tuss:'40901114', desc:'Raio-X tórax PA e perfil', valor:75.00} ] },
+    { paciente: 'Ricardo Augusto Lima', data: '19/06/2026', plano: 'Unimed', convenio: 'Unimed Nacional', procedimentos: 'Cirurgia ambulatorial', valor: 350.00, status: 'OK', guia: 'TISS-2026-001254', medico: 'Dr. Ricardo Azevedo', itens: [ {tuss:'30912089', desc:'Cirurgia ambulatorial - lesão cutânea', valor:350.00} ] },
+    { paciente: 'Patrícia Menezes Faria', data: '20/06/2026', plano: 'Hapvida', convenio: 'Hapvida Notre Dame', procedimentos: 'Ultrassonografia', valor: 180.00, status: 'Glosa', guia: 'TISS-2026-001255', medico: 'Dr. Ricardo Azevedo', itens: [ {tuss:'40805034', desc:'Ultrassonografia pelve', valor:180.00} ] },
+    { paciente: 'Eduardo Henrique Nunes', data: '20/06/2026', plano: 'Amil', convenio: 'Amil 400 Nacional', procedimentos: 'Consulta + ECG', valor: 210.00, status: 'OK', guia: 'TISS-2026-001256', medico: 'Dr. Ricardo Azevedo', itens: [ {tuss:'10101012', desc:'Consulta em consultório', valor:120.00}, {tuss:'40701030', desc:'Eletrocardiograma', valor:90.00} ] }
+  ];
+
+  function formatCurrency(v) {
+    return 'R$ ' + v.toFixed(2).replace('.', ',');
+  }
+
+  function statusBadge(status) {
+    const cls = status === 'OK' ? 'badge-ok' : status === 'Glosa' ? 'badge-glosa' : 'badge-pendente';
+    return '<span class="badge ' + cls + '">' + status + '</span>';
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = '';
+    atendimentos.forEach((a, i) => {
+      const tr = document.createElement('tr');
+      tr.onclick = function(e) {
+        if (e.target.closest('.actions') || e.target.closest('.detail-content')) return;
+        toggleRow(i);
+      };
+      tr.innerHTML = '<td class="patient-cell">' + a.paciente + '<small>Guia: ' + a.guia + '</small></td>' +
+        '<td>' + a.data + '</td>' +
+        '<td>' + a.plano + '</td>' +
+        '<td>' + a.convenio + '</td>' +
+        '<td>' + a.procedimentos + '</td>' +
+        '<td class="value-cell">' + formatCurrency(a.valor) + '</td>' +
+        '<td>' + statusBadge(a.status) + '</td>' +
+        '<td><div class="actions">' +
+          '<button class="action-btn" title="Visualizar" onclick="event.stopPropagation(); viewItem(' + i + ')">👁</button>' +
+          '<button class="action-btn" title="Guia" onclick="event.stopPropagation(); viewGuide(' + i + ')">📄</button>' +
+          (a.status === 'Glosa' ? '<button class="action-btn warn" title="Recorrer" onclick="event.stopPropagation(); appeal(' + i + ')">⚠️</button>' : '') +
+        '</div></td>';
+      tbody.appendChild(tr);
+
+      const detailTr = document.createElement('tr');
+      detailTr.className = 'detail-row';
+      detailTr.style.display = 'none';
+      detailTr.innerHTML = '<td colspan="8"><div class="detail-content" id="detail-' + i + '">' +
+        '<div class="detail-grid">' +
+          '<div class="detail-section"><h4>Procedimentos Detalhados</h4><ul class="proc-list">' +
+            a.itens.map(it => '<li class="proc-item"><span class="proc-code">' + it.tuss + '</span><span>' + it.desc + '</span><span class="proc-value">' + formatCurrency(it.valor) + '</span></li>').join('') +
+          '</ul></div>' +
+          '<div class="detail-section"><h4>Dados do Atendimento</h4><ul class="meta-list">' +
+            '<li><span>Médico responsável</span><strong>' + a.medico + '</strong></li>' +
+            '<li><span>Nº da guia TISS</span><strong>' + a.guia + '</strong></li>' +
+            '<li><span>Convênio</span><strong>' + a.convenio + '</strong></li>' +
+            '<li><span>Plano</span><strong>' + a.plano + '</strong></li>' +
+            '<li><span>Data do atendimento</span><strong>' + a.data + '</strong></li>' +
+            '<li><span>Valor total</span><strong>' + formatCurrency(a.valor) + '</strong></li>' +
+          '</ul></div>' +
+        '</div></div></td>';
+      tbody.appendChild(detailTr);
+    });
+  }
+
+  function toggleRow(i) {
+    const rows = document.querySelectorAll('#tableBody tr');
+    const mainRow = rows[i * 2];
+    const detailRow = rows[i * 2 + 1];
+    const content = document.getElementById('detail-' + i);
+    const isOpen = content.classList.contains('open');
+    if (isOpen) {
+      content.classList.remove('open');
+      mainRow.classList.remove('expanded');
+      setTimeout(() => { detailRow.style.display = 'none'; }, 350);
+    } else {
+      detailRow.style.display = 'table-row';
+      requestAnimationFrame(() => content.classList.add('open'));
+      mainRow.classList.add('expanded');
+    }
+  }
+
+  function viewItem(i) { alert('Visualizar atendimento de ' + atendimentos[i].paciente); }
+  function viewGuide(i) { alert('Abrir guia TISS ' + atendimentos[i].guia + ' de ' + atendimentos[i].paciente); }
+  function appeal(i) { alert('Abrir recurso de glosa para ' + atendimentos[i].paciente + ' (Guia ' + atendimentos[i].guia + ')'); }
+
+  function applyFilters() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const plan = document.getElementById('planFilter').value;
+    const status = document.getElementById('statusFilter').value;
+    const rows = document.querySelectorAll('#tableBody tr');
+    let visible = 0;
+    for (let i = 0; i < atendimentos.length; i++) {
+      const a = atendimentos[i];
+      const matchSearch = !search || a.paciente.toLowerCase().includes(search);
+      const matchPlan = !plan || a.plano === plan;
+      const matchStatus = !status || a.status === status;
+      const show = matchSearch && matchPlan && matchStatus;
+      rows[i * 2].style.display = show ? '' : 'none';
+      rows[i * 2 + 1].style.display = 'none';
+      if (show) visible++;
+    }
+    document.getElementById('paginationInfo').textContent = 'Mostrando 1-' + visible + ' de ' + visible + ' resultados';
+  }
+
+  let currentPage = 1;
+  function setPage(p) {
+    currentPage = p;
+    document.querySelectorAll('.pagination-controls .page-btn').forEach((b, idx) => {
+      if (idx === 0 || idx === 5) return;
+      b.classList.remove('active');
+      if (parseInt(b.textContent) === p) b.classList.add('active');
+    });
+  }
+  function changePage(dir) {
+    const next = currentPage + dir;
+    if (next >= 1 && next <= 4) setPage(next);
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+  }
+
+  function setCurrentDate() {
+    const meses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    const d = new Date();
+    document.getElementById('currentDate').textContent = d.getDate() + ' de ' + meses[d.getMonth()] + ' de ' + d.getFullYear();
+  }
+
+  document.getElementById('searchInput').addEventListener('input', applyFilters);
+  document.getElementById('planFilter').addEventListener('change', applyFilters);
+  document.getElementById('statusFilter').addEventListener('change', applyFilters);
+
+  setCurrentDate();
+  renderTable();
+</script>
+</body>
+</html>
